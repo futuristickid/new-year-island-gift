@@ -342,6 +342,11 @@
   }
   #shareLinkInput:active { background: rgba(255,209,102,.22); }
   .tap-copy-hint { font-size: 12.5px; color: #ffd166; font-weight: 700; margin: 6px 0 0; }
+  .share-length-note {
+    font-size: 13.5px; color: #9df0b6; font-weight: 800; line-height: 1.55;
+    background: rgba(37, 211, 102, .12); border: 1px solid rgba(87, 217, 119, .45);
+    border-radius: 12px; padding: 10px 12px; margin: 10px 0 0;
+  }
   .btn.whatsapp {
     background: linear-gradient(90deg, #1faa55, #25d366); color: #04240f;
     box-shadow: 0 8px 22px rgba(37, 211, 102, .4);
@@ -555,7 +560,7 @@
 
     <section class="form-section">
       <h3>🔗 Share Link — Vallaki Pampandi</h3>
-      <p class="where">Names, letter mariyu select chesina song tho oka link create avutundi. Vallu link open cheyagane direct ga island loki veltharu — mee names welcome board meeda, letter 2027 sign degara, song Beach Cinema lo play avutundi.</p>
+      <p class="where">Names, letter mariyu select chesina song tho oka <strong>chinna link</strong> create avutundi — Instagram story lo Link sticker lo kuda pettochu. Vallu link open cheyagane direct ga island loki veltharu — mee names welcome board meeda, letter 2027 sign degara, song Beach Cinema lo play avutundi.</p>
       <p class="share-note">⚠️ <strong>Photos mariyu video/song file save avvavu, link lo vellavu.</strong> Link lo <strong>names, letter mariyu song (YouTube) matrame</strong> velthayi. Photos vallu island loki vachaka “Create Yours” lo valla photos add cheskovachu.</p>
       <button class="share-open-btn" type="button" id="shareOpenBtn">🔗 Share Link Create Chai</button>
     </section>
@@ -625,6 +630,7 @@
       <label for="shareLinkInput">Mee gift link</label>
       <input type="text" id="shareLinkInput" readonly autocomplete="off" title="Tap cheste link copy avutundi" aria-label="Mee gift link — tap cheste copy avutundi" />
       <p class="tap-copy-hint">👆 Link meeda tap cheste copy avutundi</p>
+      <p class="share-length-note" id="shareLengthNote"></p>
     </div>
     <p id="shareSongNote"></p>
     <div class="row">
@@ -658,9 +664,10 @@ function lerpAngle(a, b, t) {
 }
 var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+var DEFAULT_LETTER = "Ee New Year nee life lo happiness, health mariyu success teesukuravali. Nuvvu naa life lo unnaduku thank you.\n\nPrathi roju nee navvu naaku oka gift. 2027 lo kuda manam ilaage kalisi, cheyyi pattukoni naduddam.\n\nHappy New Year 2027! 🎆";
 var state = {
   sender: "Your Love", recipient: "My Dear",
-  letter: "Ee New Year nee life lo happiness, health mariyu success teesukuravali. Nuvvu naa life lo unnaduku thank you.\n\nPrathi roju nee navvu naaku oka gift. 2027 lo kuda manam ilaage kalisi, cheyyi pattukoni naduddam.\n\nHappy New Year 2027! 🎆",
+  letter: DEFAULT_LETTER,
   photos: [],           // {url, img} — browser memory only, never saved
   songUrl: null, songName: "", songIsVideo: false, ytTitle: "", ytTitleId: "",
   ytId: "",
@@ -2208,33 +2215,197 @@ $("applyBtn").addEventListener("click", function () {
 });
 
 /* ---------------- Share link (names / letter / song only) ----------------
-   The gift travels inside the link itself (#g=...). Nothing is uploaded
-   or saved anywhere, and photos / video / song files never go in it. */
-function shareEncode(data) {
-  var json = JSON.stringify(data);
-  return btoa(unescape(encodeURIComponent(json)))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function shareDecode(code) {
-  try {
-    var b64 = String(code).replace(/-/g, "+").replace(/_/g, "/");
-    while (b64.length % 4) b64 += "=";
-    var data = JSON.parse(decodeURIComponent(escape(atob(b64))));
-    if (!data || typeof data !== "object") return null;
-    return data;
-  } catch (e) { return null; }
-}
+   The gift travels inside the link itself. Nothing is uploaded or saved
+   anywhere, and photos / video / song files never go in it.
+
+   Short format (for Instagram story link stickers), e.g. #Kiran.Madhu.0
+     sender.recipient.song[.letter]
+   - default names and the default letter are left out entirely;
+   - a ready song is just its number (0-4), never its YouTube id/title;
+   - an own YouTube link is "y" + the 11-char video id, no title;
+   - a custom letter (or Telugu-script names, which percent-encoding
+     would triple) is LZ-compressed instead when that comes out shorter,
+     marked with a leading "~". Compression is a small synchronous LZ77
+     rather than CompressionStream, so links open on older phones and
+     in-app browsers too, with no async step before entering the island.
+   Old long links (#g=<base64 JSON>, also ?g=...) still decode below. */
+/* SHARE-CODEC-START */
 function presetTitleFor(ytId) {
   for (var i = 0; i < PRESET_SONGS.length; i++)
     if (PRESET_SONGS[i].id === ytId) return PRESET_SONGS[i].title;
   return "";
 }
+function presetIndexFor(ytId) {
+  for (var i = 0; i < PRESET_SONGS.length; i++)
+    if (PRESET_SONGS[i].id === ytId) return i;
+  return -1;
+}
+function shareEncField(s) {
+  return encodeURIComponent(s)
+    .replace(/%20/g, "+").replace(/\./g, "%2E").replace(/~/g, "%7E");
+}
+function shareDecField(s) {
+  return decodeURIComponent(String(s).replace(/\+/g, " "));
+}
+function utf8Bytes(str) {
+  if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+  var bin = unescape(encodeURIComponent(str)), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function utf8String(bytes) {
+  if (typeof TextDecoder !== "undefined") return new TextDecoder().decode(bytes);
+  var bin = "";
+  for (var i = 0; i < bytes.length; i += 8192)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return decodeURIComponent(escape(bin));
+}
+function bytesToB64url(bytes) {
+  var bin = "";
+  for (var i = 0; i < bytes.length; i += 8192)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlToBytes(code) {
+  if (!/^[A-Za-z0-9_-]+$/.test(code)) throw new Error("bad base64url");
+  var b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  var bin = atob(b64), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+/* LZ77 bitstream: 0 + 8-bit literal, or 1 + 12-bit distance (1-4095)
+   + 4-bit (length-3, so 3-18). Distance 0 is the end marker. */
+function lzCompress(input) {
+  var bytes = [], cur = 0, used = 0;
+  function write(value, bits) {
+    for (var i = bits - 1; i >= 0; i--) {
+      cur = (cur << 1) | ((value >> i) & 1);
+      if (++used === 8) { bytes.push(cur); cur = 0; used = 0; }
+    }
+  }
+  var n = input.length, i = 0;
+  while (i < n) {
+    var maxLen = Math.min(18, n - i), bestLen = 0, bestDist = 0;
+    if (maxLen >= 3) {
+      var start = Math.max(0, i - 4095);
+      for (var j = i - 1; j >= start; j--) {
+        if (input[j] !== input[i] || input[j + 1] !== input[i + 1] ||
+            input[j + 2] !== input[i + 2]) continue;
+        var len = 3;
+        while (len < maxLen && input[j + len] === input[i + len]) len++;
+        if (len > bestLen) {
+          bestLen = len; bestDist = i - j;
+          if (len >= maxLen) break;
+        }
+      }
+    }
+    if (bestLen >= 3) {
+      write(1, 1); write(bestDist, 12); write(bestLen - 3, 4);
+      i += bestLen;
+    } else {
+      write(0, 1); write(input[i], 8);
+      i++;
+    }
+  }
+  write(1, 1); write(0, 12);
+  if (used) bytes.push(cur << (8 - used));
+  return new Uint8Array(bytes);
+}
+function lzDecompress(input) {
+  var out = [], bitPos = 0, totalBits = input.length * 8;
+  function read(bits) {
+    var value = 0;
+    for (var i = 0; i < bits; i++) {
+      if (bitPos >= totalBits) throw new Error("truncated");
+      value = (value << 1) | ((input[bitPos >> 3] >> (7 - (bitPos & 7))) & 1);
+      bitPos++;
+    }
+    return value;
+  }
+  for (;;) {
+    if (read(1) === 0) {
+      out.push(read(8));
+    } else {
+      var dist = read(12);
+      if (dist === 0) break;
+      if (dist > out.length) throw new Error("bad distance");
+      var len = read(4) + 3;
+      for (var k = 0; k < len; k++) out.push(out[out.length - dist]);
+    }
+    if (out.length > 24000) throw new Error("too large");
+  }
+  return new Uint8Array(out);
+}
+function songCodeFor(ytId) {
+  if (!ytId) return "-";
+  var idx = presetIndexFor(ytId);
+  return idx >= 0 ? String(idx) : "y" + ytId;
+}
+function songFromCode(code) {
+  if (code === "-") return { y: "", t: "" };
+  if (/^[0-9]$/.test(code)) {
+    var song = PRESET_SONGS[Number(code)];
+    return song ? { y: song.id, t: song.title } : null;
+  }
+  var m = /^y([A-Za-z0-9_-]{6,})$/.exec(code);
+  if (m) return { y: m[1], t: presetTitleFor(m[1]) };
+  return null;
+}
+function encodeSharePayload(data) {
+  var s = data.s === "Your Love" ? "" : data.s;
+  var r = data.r === "My Dear" ? "" : data.r;
+  var letter = (!data.l || data.l === DEFAULT_LETTER) ? "" : data.l;
+  var code = songCodeFor(data.y);
+  var plain = shareEncField(s) + "." + shareEncField(r) + "." + code +
+    (letter ? "." + shareEncField(letter) : "");
+  var packed = "~" + bytesToB64url(lzCompress(
+    utf8Bytes(s + "\n" + r + "\n" + code + "\n" + letter)));
+  return packed.length < plain.length ? packed : plain;
+}
+function normalizeShareData(s, r, l, y, t) {
+  var ytId = y ? parseYouTube(String(y)) : "";
+  return {
+    s: String(s || "").trim().slice(0, 30) || "Your Love",
+    r: String(r || "").trim().slice(0, 30) || "My Dear",
+    l: String(l || "").trim().slice(0, 1200) || DEFAULT_LETTER,
+    y: ytId,
+    t: ytId ? (String(t || "").trim().slice(0, 80) || presetTitleFor(ytId)) : ""
+  };
+}
+function decodeSharePayload(payload) {
+  try {
+    payload = String(payload || "");
+    if (!payload || payload.length > 9000) return null;
+    if (payload.indexOf("g=") === 0) {
+      /* Old long format: base64url JSON {v,s,r,l,y,t}. */
+      var data = JSON.parse(utf8String(b64urlToBytes(payload.slice(2))));
+      if (!data || typeof data !== "object") return null;
+      return normalizeShareData(data.s, data.r, data.l, data.y, data.t);
+    }
+    if (payload.charAt(0) === "~") {
+      var text = utf8String(lzDecompress(b64urlToBytes(payload.slice(1))));
+      var lines = text.split("\n");
+      if (lines.length < 3) return null;
+      var packedSong = songFromCode(lines[2]);
+      if (!packedSong) return null;
+      return normalizeShareData(lines[0], lines[1],
+        lines.slice(3).join("\n"), packedSong.y, packedSong.t);
+    }
+    var parts = payload.split(".");
+    if (parts.length !== 3 && parts.length !== 4) return null;
+    var song = songFromCode(parts[2]);
+    if (!song) return null;
+    return normalizeShareData(shareDecField(parts[0]), shareDecField(parts[1]),
+      parts.length === 4 ? shareDecField(parts[3]) : "", song.y, song.t);
+  } catch (e) { return null; }
+}
+/* SHARE-CODEC-END */
 function currentShareData() {
   var ytId = parseYouTube($("ytInput").value.trim());
   var title = "";
   if (ytId) title = (state.ytTitleId === ytId && state.ytTitle) ? state.ytTitle : presetTitleFor(ytId);
   return {
-    v: 1,
     s: ($("senderInput").value.trim() || state.sender || "Your Love").slice(0, 30),
     r: ($("recipientInput").value.trim() || state.recipient || "My Dear").slice(0, 30),
     l: ($("letterInput").value.trim() || state.letter || "").slice(0, 1200),
@@ -2242,23 +2413,30 @@ function currentShareData() {
     t: title.slice(0, 80)
   };
 }
-function buildShareUrl() {
-  var base;
-  if (/^https?:$/.test(window.location.protocol) && /\.github\.io$/i.test(window.location.hostname)) {
-    base = window.location.origin + window.location.pathname;
-  } else {
-    /* Preview / in-app browsers have internal addresses that recipients
-       cannot open, so point the gift at the public GitHub page. */
-    base = "https://futuristickid.github.io/new-year-island-gift/";
-  }
-  return base + "#g=" + shareEncode(currentShareData());
+var SHARE_BASE = "https://futuristickid.github.io/new-year-island-gift/";
+function buildShareUrl(data) {
+  return SHARE_BASE + "#" + encodeSharePayload(data || currentShareData());
 }
 var lastShareUrl = "";
+var lastShareKey = "";
 var lastWhatsAppMsg = "";
 function refreshShare() {
-  lastShareUrl = buildShareUrl();
-  $("shareLinkInput").value = lastShareUrl;
   var data = currentShareData();
+  var key = JSON.stringify(data);
+  if (key !== lastShareKey) {
+    lastShareKey = key;
+    lastShareUrl = buildShareUrl(data);
+  }
+  $("shareLinkInput").value = lastShareUrl;
+  var lenNote = $("shareLengthNote");
+  if (lenNote) {
+    lenNote.textContent = lastShareUrl.length <= 110
+      ? "📸 Instagram story ready — link kevalam " + lastShareUrl.length +
+        " characters matrame, chala chinna ga undi. Story lo Link sticker lo paste chai."
+      : "📸 Link " + lastShareUrl.length + " characters — mee letter peddadi kabatti " +
+        "konchem peddaga undi. Letter chinna ga unte link inka chinnadi avutundi. " +
+        "Instagram story Link sticker lo paste cheyavachu.";
+  }
   lastWhatsAppMsg = "🎆 " + data.r + ", nee kosam oka New Year Island Gift! " +
     data.s + " ❤ " + data.r + "\nLink open chai, island loki vellu:\n" + lastShareUrl;
   $("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(lastWhatsAppMsg);
@@ -2340,23 +2518,24 @@ $("nativeShareBtn").addEventListener("click", function () {
 });
 /* A recipient opening a share link: read the gift out of the hash/query. */
 function readSharedGift() {
-  var code = "";
-  var m = String(window.location.hash || "").match(/[#&]g=([A-Za-z0-9_-]+)/);
-  if (m) code = m[1];
-  if (!code) {
-    var q = String(window.location.search || "").match(/[?&]g=([A-Za-z0-9_-]+)/);
-    if (q) code = q[1];
+  var data = null;
+  var hash = String(window.location.hash || "").replace(/^#/, "");
+  if (hash) data = decodeSharePayload(hash);
+  if (!data && hash.indexOf("%") >= 0) {
+    /* Some apps percent-encode the whole link when re-sharing it. */
+    try { data = decodeSharePayload(decodeURIComponent(hash)); } catch (e) { /* keep null */ }
   }
-  if (!code) return null;
-  var data = shareDecode(code);
+  if (!data) {
+    var q = String(window.location.search || "").match(/[?&]g=([A-Za-z0-9_-]+)/);
+    if (q) data = decodeSharePayload("g=" + q[1]);
+  }
   if (!data) return null;
-  var ytId = parseYouTube(String(data.y || ""));
   return {
-    sender: String(data.s || "").trim().slice(0, 30),
-    recipient: String(data.r || "").trim().slice(0, 30),
-    letter: String(data.l || "").trim().slice(0, 1200),
-    ytId: ytId,
-    ytTitle: ytId ? (String(data.t || "").trim().slice(0, 80) || presetTitleFor(ytId)) : ""
+    sender: data.s,
+    recipient: data.r,
+    letter: data.l,
+    ytId: data.y,
+    ytTitle: data.t
   };
 }
 
