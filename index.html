@@ -336,10 +336,12 @@
     color: #ffedb8; margin: 0 0 14px;
   }
   #shareLinkInput {
-    width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,.3);
-    background: rgba(255,255,255,.08); color: #fff; padding: 12px; font-size: 13px;
-    min-height: 46px; outline: none; text-overflow: ellipsis;
+    width: 100%; border-radius: 12px; border: 1px solid rgba(255,209,102,.65);
+    background: rgba(255,209,102,.10); color: #fff; padding: 12px; font-size: 13px;
+    min-height: 46px; outline: none; text-overflow: ellipsis; cursor: pointer;
   }
+  #shareLinkInput:active { background: rgba(255,209,102,.22); }
+  .tap-copy-hint { font-size: 12.5px; color: #ffd166; font-weight: 700; margin: 6px 0 0; }
   .btn.whatsapp {
     background: linear-gradient(90deg, #1faa55, #25d366); color: #04240f;
     box-shadow: 0 8px 22px rgba(37, 211, 102, .4);
@@ -621,7 +623,8 @@
     <p class="share-note">⚠️ <strong>Photos mariyu video/song file save avvavu, ee link lo vellavu.</strong> Link lo <strong>names, letter mariyu song (YouTube) matrame</strong> untayi. Ekkada upload avvadhu, save avvadhu.</p>
     <div class="field">
       <label for="shareLinkInput">Mee gift link</label>
-      <input type="text" id="shareLinkInput" readonly autocomplete="off" />
+      <input type="text" id="shareLinkInput" readonly autocomplete="off" title="Tap cheste link copy avutundi" aria-label="Mee gift link — tap cheste copy avutundi" />
+      <p class="tap-copy-hint">👆 Link meeda tap cheste copy avutundi</p>
     </div>
     <p id="shareSongNote"></p>
     <div class="row">
@@ -2251,13 +2254,18 @@ function buildShareUrl() {
   return base + "#g=" + shareEncode(currentShareData());
 }
 var lastShareUrl = "";
-function openShare() {
+var lastWhatsAppMsg = "";
+function refreshShare() {
   lastShareUrl = buildShareUrl();
   $("shareLinkInput").value = lastShareUrl;
   var data = currentShareData();
-  var msg = "🎆 " + data.r + ", nee kosam oka New Year Island Gift! " +
+  lastWhatsAppMsg = "🎆 " + data.r + ", nee kosam oka New Year Island Gift! " +
     data.s + " ❤ " + data.r + "\nLink open chai, island loki vellu:\n" + lastShareUrl;
-  $("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  $("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(lastWhatsAppMsg);
+  return data;
+}
+function openShare() {
+  var data = refreshShare();
   var note = $("shareSongNote");
   if (data.y) {
     note.textContent = "🎵 Song link lo veltundi: " + (data.t || "mee YouTube song") +
@@ -2274,19 +2282,52 @@ function openShare() {
 }
 $("shareOpenBtn").addEventListener("click", openShare);
 $("shareBtn").addEventListener("click", openShare);
-$("copyLinkBtn").addEventListener("click", function () {
+/* Tapping the link itself (or the Copy button) copies the full link. */
+function copyShareLink() {
+  refreshShare();
   var input = $("shareLinkInput");
-  function done() { toast("📋 Link copy ayindi! Vallaki pampandi ❤️"); }
+  var btn = $("copyLinkBtn");
+  function done() {
+    toast("Link copy ayindi ✅");
+    btn.textContent = "✅ Copy Ayindi!";
+    setTimeout(function () { btn.textContent = "📋 Copy Link"; }, 2200);
+  }
   function fallback() {
     input.focus(); input.select();
+    try { input.setSelectionRange(0, input.value.length); } catch (e) { /* ignore */ }
     try {
       if (document.execCommand("copy")) { done(); return; }
     } catch (e) { /* fall through */ }
     toast("Link select chesanu — long-press chesi Copy chai");
   }
+  input.select();
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(lastShareUrl || input.value).then(done, fallback);
+    navigator.clipboard.writeText(lastShareUrl).then(done, fallback);
   } else fallback();
+}
+$("copyLinkBtn").addEventListener("click", copyShareLink);
+$("shareLinkInput").addEventListener("click", copyShareLink);
+/* WhatsApp button: open WhatsApp directly with the link prefilled, so the
+   user only picks a chat and sends. On phones try the app scheme first and
+   fall back to wa.me if the app did not take over; elsewhere wa.me opens
+   WhatsApp Web / the app. */
+$("whatsappBtn").addEventListener("click", function (e) {
+  refreshShare();
+  var encoded = encodeURIComponent(lastWhatsAppMsg);
+  var waUrl = "https://wa.me/?text=" + encoded;
+  $("whatsappBtn").href = waUrl;
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) return;
+  e.preventDefault();
+  var fellBack = false;
+  function onHide() {
+    if (document.hidden) { fellBack = true; document.removeEventListener("visibilitychange", onHide); }
+  }
+  document.addEventListener("visibilitychange", onHide);
+  window.location.href = "whatsapp://send?text=" + encoded;
+  setTimeout(function () {
+    document.removeEventListener("visibilitychange", onHide);
+    if (!fellBack && !document.hidden) window.open(waUrl, "_blank");
+  }, 1400);
 });
 $("nativeShareBtn").addEventListener("click", function () {
   if (!navigator.share) return;
