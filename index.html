@@ -320,6 +320,33 @@
   }
   #applyBtn { font-size: 17px; min-height: 56px; }
   .skip-note { text-align: center; font-size: 12.5px; color: #aeb9f5; margin: 0 0 4px; line-height: 1.5; }
+  /* ----- Share link ----- */
+  #shareBtn { background: linear-gradient(90deg, #1faa55, #25d366); color: #04240f; }
+  #shareOverlay { z-index: 80; }
+  .share-open-btn {
+    width: 100%; border: 0; border-radius: 999px; padding: 15px 18px; min-height: 54px;
+    font-size: 16.5px; font-weight: 900; color: #04240f;
+    background: linear-gradient(90deg, #57d977, #25d366);
+    box-shadow: 0 8px 24px rgba(37, 211, 102, .4);
+  }
+  .share-open-btn:active { transform: scale(.97); }
+  .share-note {
+    background: rgba(255, 209, 102, .13); border: 1px solid rgba(255, 209, 102, .5);
+    border-radius: 14px; padding: 11px 13px; font-size: 13.5px; line-height: 1.55;
+    color: #ffedb8; margin: 0 0 14px;
+  }
+  #shareLinkInput {
+    width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.08); color: #fff; padding: 12px; font-size: 13px;
+    min-height: 46px; outline: none; text-overflow: ellipsis;
+  }
+  .btn.whatsapp {
+    background: linear-gradient(90deg, #1faa55, #25d366); color: #04240f;
+    box-shadow: 0 8px 22px rgba(37, 211, 102, .4);
+    text-align: center; text-decoration: none; display: flex;
+    align-items: center; justify-content: center;
+  }
+  #shareSongNote { font-size: 13px; color: #ffd9e8; margin: 10px 0 0; line-height: 1.5; }
   @media (max-width: 420px) {
     #joystick { width: 116px; height: 116px; }
     .act { width: 62px; height: 62px; }
@@ -338,6 +365,7 @@
   </div>
   <div class="hud-actions">
     <button class="pill" id="createBtn" type="button">Create Yours ❤️</button>
+    <button class="pill" id="shareBtn" type="button">🔗 Share Link</button>
     <button class="pill ghost" id="placesBtn" type="button">🗺️ Places</button>
     <button class="pill ghost" id="musicBtn" type="button" aria-pressed="true">🎵 Music On</button>
   </div>
@@ -523,6 +551,13 @@
       </div>
     </section>
 
+    <section class="form-section">
+      <h3>🔗 Share Link — Vallaki Pampandi</h3>
+      <p class="where">Names, letter mariyu select chesina song tho oka link create avutundi. Vallu link open cheyagane direct ga island loki veltharu — mee names welcome board meeda, letter 2027 sign degara, song Beach Cinema lo play avutundi.</p>
+      <p class="share-note">⚠️ <strong>Photos mariyu video/song file save avvavu, link lo vellavu.</strong> Link lo <strong>names, letter mariyu song (YouTube) matrame</strong> velthayi. Photos vallu island loki vachaka “Create Yours” lo valla photos add cheskovachu.</p>
+      <button class="share-open-btn" type="button" id="shareOpenBtn">🔗 Share Link Create Chai</button>
+    </section>
+
     <p class="skip-note">Anni optional ye — emi pettakunda kuda kinda button tap cheste default gift tho garden loki vellavachu. Island lopala nunchi “Create Yours” tho malli edit cheyavachu.</p>
     <div class="row">
       <button class="btn secondary" type="button" data-close id="creatorCloseBtn">Island ki Back</button>
@@ -575,6 +610,28 @@
     <p class="hint">Bonfire degara bench meeda kurchoni mee song vinandi.</p>
     <div id="cinemaBody"></div>
     <div class="row"><button class="btn secondary" type="button" data-close id="cinemaCloseBtn">Close</button></div>
+  </div>
+</div>
+
+<!-- Share link -->
+<div class="overlay" id="shareOverlay" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="sheet">
+    <h2 id="shareTitle">🔗 Mee Share Link Ready!</h2>
+    <p class="hint">Ee link vallaki pampandi. Vallu open cheyagane form lekunda direct ga island loki veltharu — mee names welcome board meeda, letter 2027 sign degara, song Beach Cinema lo play avutundi. 🎆</p>
+    <p class="share-note">⚠️ <strong>Photos mariyu video/song file save avvavu, ee link lo vellavu.</strong> Link lo <strong>names, letter mariyu song (YouTube) matrame</strong> untayi. Ekkada upload avvadhu, save avvadhu.</p>
+    <div class="field">
+      <label for="shareLinkInput">Mee gift link</label>
+      <input type="text" id="shareLinkInput" readonly autocomplete="off" />
+    </div>
+    <p id="shareSongNote"></p>
+    <div class="row">
+      <button class="btn" type="button" id="copyLinkBtn">📋 Copy Link</button>
+      <a class="btn whatsapp" id="whatsappBtn" target="_blank" rel="noopener noreferrer" href="#">💬 WhatsApp lo Pampu</a>
+    </div>
+    <div class="row" id="nativeShareRow" style="display:none">
+      <button class="btn secondary" type="button" id="nativeShareBtn">📤 Inka Apps lo Share Chai</button>
+    </div>
+    <div class="row"><button class="btn secondary" type="button" data-close>Close</button></div>
   </div>
 </div>
 
@@ -2147,6 +2204,121 @@ $("applyBtn").addEventListener("click", function () {
   }
 });
 
+/* ---------------- Share link (names / letter / song only) ----------------
+   The gift travels inside the link itself (#g=...). Nothing is uploaded
+   or saved anywhere, and photos / video / song files never go in it. */
+function shareEncode(data) {
+  var json = JSON.stringify(data);
+  return btoa(unescape(encodeURIComponent(json)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function shareDecode(code) {
+  try {
+    var b64 = String(code).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if (!data || typeof data !== "object") return null;
+    return data;
+  } catch (e) { return null; }
+}
+function presetTitleFor(ytId) {
+  for (var i = 0; i < PRESET_SONGS.length; i++)
+    if (PRESET_SONGS[i].id === ytId) return PRESET_SONGS[i].title;
+  return "";
+}
+function currentShareData() {
+  var ytId = parseYouTube($("ytInput").value.trim());
+  var title = "";
+  if (ytId) title = (state.ytTitleId === ytId && state.ytTitle) ? state.ytTitle : presetTitleFor(ytId);
+  return {
+    v: 1,
+    s: ($("senderInput").value.trim() || state.sender || "Your Love").slice(0, 30),
+    r: ($("recipientInput").value.trim() || state.recipient || "My Dear").slice(0, 30),
+    l: ($("letterInput").value.trim() || state.letter || "").slice(0, 1200),
+    y: ytId,
+    t: title.slice(0, 80)
+  };
+}
+function buildShareUrl() {
+  var base;
+  if (/^https?:$/.test(window.location.protocol) && /\.github\.io$/i.test(window.location.hostname)) {
+    base = window.location.origin + window.location.pathname;
+  } else {
+    /* Preview / in-app browsers have internal addresses that recipients
+       cannot open, so point the gift at the public GitHub page. */
+    base = "https://futuristickid.github.io/new-year-island-gift/";
+  }
+  return base + "#g=" + shareEncode(currentShareData());
+}
+var lastShareUrl = "";
+function openShare() {
+  lastShareUrl = buildShareUrl();
+  $("shareLinkInput").value = lastShareUrl;
+  var data = currentShareData();
+  var msg = "🎆 " + data.r + ", nee kosam oka New Year Island Gift! " +
+    data.s + " ❤ " + data.r + "\nLink open chai, island loki vellu:\n" + lastShareUrl;
+  $("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  var note = $("shareSongNote");
+  if (data.y) {
+    note.textContent = "🎵 Song link lo veltundi: " + (data.t || "mee YouTube song") +
+      " — Beach Cinema lo play avutundi.";
+  } else if (state.songUrl) {
+    note.textContent = "⚠️ Mee song/video file link lo velladhu (save avvadhu kabatti). " +
+      "Song kuda vellali ante paina ready songs lo okati leda YouTube link select chai.";
+  } else {
+    note.textContent = "🎵 Inka song select cheyaledhu — link lo names mariyu letter matrame velthayi. " +
+      "Song kuda vellali ante ready songs lo okati leda YouTube link select chai.";
+  }
+  if (navigator.share) $("nativeShareRow").style.display = "";
+  openOverlay("shareOverlay");
+}
+$("shareOpenBtn").addEventListener("click", openShare);
+$("shareBtn").addEventListener("click", openShare);
+$("copyLinkBtn").addEventListener("click", function () {
+  var input = $("shareLinkInput");
+  function done() { toast("📋 Link copy ayindi! Vallaki pampandi ❤️"); }
+  function fallback() {
+    input.focus(); input.select();
+    try {
+      if (document.execCommand("copy")) { done(); return; }
+    } catch (e) { /* fall through */ }
+    toast("Link select chesanu — long-press chesi Copy chai");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastShareUrl || input.value).then(done, fallback);
+  } else fallback();
+});
+$("nativeShareBtn").addEventListener("click", function () {
+  if (!navigator.share) return;
+  var data = currentShareData();
+  navigator.share({
+    title: "New Year Island Gift",
+    text: "🎆 " + data.r + ", nee kosam oka New Year Island Gift! " + data.s + " ❤ " + data.r,
+    url: lastShareUrl
+  }).catch(function () { /* user cancelled */ });
+});
+/* A recipient opening a share link: read the gift out of the hash/query. */
+function readSharedGift() {
+  var code = "";
+  var m = String(window.location.hash || "").match(/[#&]g=([A-Za-z0-9_-]+)/);
+  if (m) code = m[1];
+  if (!code) {
+    var q = String(window.location.search || "").match(/[?&]g=([A-Za-z0-9_-]+)/);
+    if (q) code = q[1];
+  }
+  if (!code) return null;
+  var data = shareDecode(code);
+  if (!data) return null;
+  var ytId = parseYouTube(String(data.y || ""));
+  return {
+    sender: String(data.s || "").trim().slice(0, 30),
+    recipient: String(data.r || "").trim().slice(0, 30),
+    letter: String(data.l || "").trim().slice(0, 1200),
+    ytId: ytId,
+    ytTitle: ytId ? (String(data.t || "").trim().slice(0, 80) || presetTitleFor(ytId)) : ""
+  };
+}
+
 /* ---------------- Gallery modal ---------------- */
 function openGallery() {
   var grid = $("galleryGrid"); grid.innerHTML = "";
@@ -2641,6 +2813,18 @@ if (window.__softwareGL) {
 $("senderInput").value = "";
 $("recipientInput").value = "";
 $("letterInput").value = state.letter;
+var sharedGift = readSharedGift();
+if (sharedGift) {
+  if (sharedGift.sender) $("senderInput").value = sharedGift.sender;
+  if (sharedGift.recipient) $("recipientInput").value = sharedGift.recipient;
+  if (sharedGift.letter) $("letterInput").value = sharedGift.letter;
+  if (sharedGift.ytId) {
+    $("ytInput").value = "https://www.youtube.com/watch?v=" + sharedGift.ytId;
+    state.ytId = sharedGift.ytId;
+    state.ytTitle = sharedGift.ytTitle;
+    state.ytTitleId = sharedGift.ytId;
+  }
+}
 function updateCountdown() {
   var target = new Date(2027, 0, 1, 0, 0, 0);
   var diff = target.getTime() - Date.now();
@@ -2659,6 +2843,21 @@ function updateCountdown() {
 applyGift();
 renderPhotoGrid();
 refreshSongUI();
+if (sharedGift) {
+  /* Recipient: skip the creator form, straight into the island.
+     Gallery frames keep placeholder art until they add their own photos. */
+  state.entered = true;
+  document.body.classList.remove("not-entered");
+  var creatorOv = $("creatorOverlay");
+  creatorOv.classList.remove("entry");
+  creatorOv.classList.remove("open");
+  $("applyBtn").textContent = "Save chesi Garden loki vellandi ❤️";
+  setTimeout(function () {
+    toast("🎆 Welcome, " + state.recipient + "! " + state.sender + " ❤ " + state.recipient +
+      " — mee letter 2027 sign degara, song Beach Cinema lo ready. Joystick tho nadavandi!", 5600);
+    firework(8, 16, -40); firework(-6, 18, -44);
+  }, 600);
+}
 updateCountdown();
 setInterval(updateCountdown, 1000);
 updateZone();
