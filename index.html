@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
 <title>New Year Island Gift</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -225,6 +228,98 @@
     background: #5b1020; color: #ffe3e3; border-radius: 14px; padding: 14px;
     font-size: 14px; line-height: 1.5;
   }
+  /* ----- First screen: creator form before entering the island ----- */
+  input, textarea { user-select: text; -webkit-user-select: text; }
+  body.not-entered .hud-top, body.not-entered .controls, body.not-entered #promptBtn.show {
+    display: none;
+  }
+  #toast { z-index: 70; }
+  #creatorOverlay.entry {
+    display: flex; align-items: stretch; justify-content: center; z-index: 60;
+    background:
+      radial-gradient(ellipse 90% 42% at 50% -6%, rgba(255,140,90,.42), transparent 62%),
+      radial-gradient(ellipse 70% 36% at 88% 108%, rgba(255,94,138,.34), transparent 62%),
+      linear-gradient(180deg, rgba(8,10,42,.62), rgba(24,10,58,.78));
+    backdrop-filter: blur(2px);
+  }
+  #creatorOverlay.entry .sheet {
+    max-width: 640px; height: 100dvh; max-height: 100dvh; border-radius: 0;
+    border-top: 0; border-bottom: 0;
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  }
+  @media (min-width: 700px) {
+    #creatorOverlay.entry { align-items: center; padding: 18px; }
+    #creatorOverlay.entry .sheet {
+      height: auto; max-height: 94dvh; border-radius: 24px;
+      border: 1px solid rgba(255,205,130,.45);
+    }
+  }
+  #creatorOverlay.entry #creatorCloseBtn { display: none; }
+  .entry-hero { text-align: center; margin-bottom: 16px; }
+  .entry-hero .ny {
+    font-size: 13px; font-weight: 800; letter-spacing: .22em; color: #ffd166;
+    text-transform: uppercase;
+  }
+  .entry-hero h2 {
+    font-family: "Great Vibes", "Snell Roundhand", "Brush Script MT", cursive;
+    font-weight: 400; font-size: clamp(46px, 12.5vw, 68px);
+    margin: 2px 0 4px; line-height: 1.28; padding: 0 6px;
+    background: linear-gradient(180deg, #fff3c4 8%, #ffd166 45%, #e89b3c 78%, #ffb347);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 12px rgba(255,170,60,.35));
+  }
+  .badge-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .free-badge {
+    display: inline-block; padding: 3px 12px; border-radius: 999px;
+    background: linear-gradient(90deg, #2fae66, #57d977); color: #07301a;
+    font-size: 12px; font-weight: 900; letter-spacing: .05em;
+    box-shadow: 0 4px 14px rgba(87,217,119,.4);
+  }
+  .island-art { display: block; width: 100%; max-width: 520px; height: auto; margin: 8px auto 2px; }
+  .countdown { margin: 10px auto 14px; }
+  .countdown .cd-label {
+    font-size: 13px; font-weight: 900; letter-spacing: .14em; color: #ffd166; margin-bottom: 8px;
+  }
+  .cd-boxes { display: flex; justify-content: center; gap: 8px; }
+  .cd-box {
+    min-width: 66px; padding: 8px 6px 6px; border-radius: 14px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,209,102,.5);
+    box-shadow: 0 6px 16px rgba(0,0,0,.3);
+  }
+  .cd-box b { display: block; font-size: 26px; line-height: 1.1; color: #fff3d6; font-variant-numeric: tabular-nums; }
+  .cd-box span { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; color: #aeb9f5; text-transform: uppercase; }
+  .entry-hero p { color: #e6e2ff; font-size: 14.5px; line-height: 1.55; margin: 0 auto 10px; max-width: 480px; }
+  .steps { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .steps span {
+    font-size: 12px; font-weight: 800; color: #ffe3ee;
+    background: rgba(255,94,138,.16); border: 1px solid rgba(255,143,176,.45);
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .form-section {
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.045);
+    border-radius: 18px; padding: 15px 14px 4px; margin-bottom: 14px;
+  }
+  .form-section > h3 {
+    margin: 0 0 3px; font-size: 16.5px; color: #ffe9bd; font-family: Georgia, serif;
+  }
+  .form-section > .where { margin: 0 0 12px; font-size: 12.5px; color: #aeb9f5; line-height: 1.45; }
+  .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .name-grid .field { min-width: 0; }
+  .song-choice.selected {
+    border-color: #ffd166; background: rgba(255,94,138,.28);
+    box-shadow: 0 0 0 1px #ffd166 inset, 0 6px 18px rgba(255,94,138,.28);
+  }
+  .song-choice .check { margin-left: auto; font-size: 17px; color: #ffd166; visibility: hidden; flex: none; }
+  .song-choice.selected .check { visibility: visible; }
+  #songSelectedNote { font-size: 13px; color: #ffd9e8; margin: 2px 0 12px; line-height: 1.5; }
+  #creatorOverlay .sheet { padding-bottom: 0; }
+  #creatorOverlay .row {
+    position: sticky; bottom: 0; z-index: 5; margin: 14px -18px 0;
+    padding: 12px 18px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: linear-gradient(180deg, rgba(18,24,62,0), rgba(18,24,62,.94) 26%);
+  }
+  #applyBtn { font-size: 17px; min-height: 56px; }
+  .skip-note { text-align: center; font-size: 12.5px; color: #aeb9f5; margin: 0 0 4px; line-height: 1.5; }
   @media (max-width: 420px) {
     #joystick { width: 116px; height: 116px; }
     .act { width: 62px; height: 62px; }
@@ -232,7 +327,7 @@
   }
 </style>
 </head>
-<body>
+<body class="not-entered">
 <div id="scene" aria-label="Walkable 3D New Year island"></div>
 
 <header class="hud-top">
@@ -268,50 +363,170 @@
 
 <div id="toast" role="status"></div>
 
-<!-- Creator -->
-<div class="overlay" id="creatorOverlay" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
+<!-- Creator: first screen, shown before entering the island -->
+<div class="overlay open entry" id="creatorOverlay" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
   <div class="sheet">
-    <h2 id="creatorTitle">Create Your Island Gift ❤️</h2>
-    <p class="hint">Names, letter, photos mariyu song add chesi island ni mee gift ga marchandi. Free, login avasaram ledhu.</p>
+    <div class="entry-hero">
+      <div class="ny">🎆 Happy New Year 2027 🎆</div>
+      <h2 id="creatorTitle">New Year Island Gift</h2>
+      <p>Mee love kosam oka chinna island gift create chai — names, letter, song, photos pettandi, taruvatha garden loki vellandi 🌴❤️</p>
+      <div class="badge-row">
+        <span class="owner">★ Owner: Kiran</span>
+        <span class="free-badge">🎁 100% FREE</span>
+      </div>
+      <svg class="island-art" viewBox="0 0 560 238" role="img" aria-label="Island illustration with palm trees, a gift, bonfire and moon">
+        <defs>
+          <linearGradient id="artSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1140"/><stop offset="0.65" stop-color="#241457"/><stop offset="1" stop-color="#4a1a5e"/>
+          </linearGradient>
+          <linearGradient id="artSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#16407e"/><stop offset="1" stop-color="#0d2a5e"/>
+          </linearGradient>
+          <radialGradient id="artGlow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ff8fb0" stop-opacity="0.55"/><stop offset="1" stop-color="#ff8fb0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="2" y="2" width="556" height="234" rx="22" fill="url(#artSky)"/>
+        <g fill="#ffffff">
+          <circle cx="52" cy="34" r="2.2"/><circle cx="118" cy="20" r="1.7"/><circle cx="196" cy="42" r="2"/>
+          <circle cx="268" cy="24" r="1.6"/><circle cx="344" cy="38" r="2.1"/><circle cx="416" cy="20" r="1.6"/>
+          <circle cx="84" cy="74" r="1.6"/><circle cx="452" cy="66" r="1.8"/><circle cx="30" cy="104" r="1.7"/>
+          <circle cx="524" cy="112" r="1.7"/><circle cx="238" cy="66" r="1.5"/><circle cx="372" cy="78" r="1.5"/>
+        </g>
+        <g stroke="#ffd166" stroke-width="3" stroke-linecap="round">
+          <path d="M74 44 L74 24 M74 44 L58 30 M74 44 L90 30 M74 44 L54 46 M74 44 L94 46"/>
+        </g>
+        <circle cx="74" cy="44" r="4" fill="#ff8fb0"/>
+        <g stroke="#7fd4e8" stroke-width="2.6" stroke-linecap="round">
+          <path d="M150 84 L150 68 M150 84 L138 72 M150 84 L162 72 M150 84 L134 86 M150 84 L166 86"/>
+        </g>
+        <circle cx="150" cy="84" r="3.4" fill="#ffd166"/>
+        <circle cx="488" cy="46" r="24" fill="#fff3cf"/>
+        <circle cx="478" cy="38" r="20" fill="#17124a"/>
+        <path d="M2 196 Q 90 184 180 196 T 358 196 T 558 196 L558 236 L2 236 Z" fill="url(#artSea)"/>
+        <g stroke="rgba(140,200,255,0.55)" stroke-width="2.4" fill="none" stroke-linecap="round">
+          <path d="M36 214 q14 -6 28 0"/><path d="M452 220 q14 -6 28 0"/><path d="M92 226 q12 -5 24 0"/><path d="M410 206 q12 -5 24 0"/>
+        </g>
+        <ellipse cx="280" cy="208" rx="212" ry="30" fill="#f0dcae"/>
+        <ellipse cx="280" cy="200" rx="188" ry="27" fill="#2e9e5b"/>
+        <ellipse cx="280" cy="196" rx="150" ry="20" fill="#35b468"/>
+        <path d="M118 96 Q 210 132 280 104 Q 350 132 442 96" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+        <g>
+          <circle cx="150" cy="108" r="4.5" fill="#ffd166"/><circle cx="196" cy="118" r="4.5" fill="#ff8fb0"/>
+          <circle cx="240" cy="114" r="4.5" fill="#7fd4e8"/><circle cx="280" cy="105" r="4.5" fill="#ffd166"/>
+          <circle cx="320" cy="114" r="4.5" fill="#b8f59d"/><circle cx="364" cy="118" r="4.5" fill="#ff8fb0"/>
+          <circle cx="410" cy="108" r="4.5" fill="#ffd166"/>
+        </g>
+        <g stroke="#8a5a3b" stroke-width="10" fill="none" stroke-linecap="round">
+          <path d="M112 202 Q 104 150 120 104"/><path d="M448 202 Q 456 150 440 104"/>
+        </g>
+        <g stroke="#27a35c" stroke-width="8" fill="none" stroke-linecap="round">
+          <path d="M120 102 Q 84 78 52 92"/><path d="M120 102 Q 96 66 66 62"/>
+          <path d="M120 102 Q 128 64 104 48"/><path d="M120 102 Q 156 70 182 78"/>
+          <path d="M120 102 Q 158 92 176 110"/>
+          <path d="M440 102 Q 476 78 508 92"/><path d="M440 102 Q 464 66 494 62"/>
+          <path d="M440 102 Q 432 64 456 48"/><path d="M440 102 Q 404 70 378 78"/>
+          <path d="M440 102 Q 402 92 384 110"/>
+        </g>
+        <circle cx="280" cy="128" r="52" fill="url(#artGlow)"/>
+        <path d="M280 152 C 252 128 240 112 240 96 C 240 80 252 70 265 70 C 273 70 278 75 280 80 C 282 75 287 70 295 70 C 308 70 320 80 320 96 C 320 112 308 128 280 152 Z" fill="#ff5e8a"/>
+        <path d="M258 88 C 262 80 270 78 274 82" stroke="#ffd9e8" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g>
+          <rect x="176" y="168" width="58" height="42" rx="5" fill="#c22e5e"/>
+          <rect x="168" y="154" width="74" height="18" rx="5" fill="#e2547e"/>
+          <rect x="198" y="154" width="14" height="56" fill="#ffd166"/>
+          <ellipse cx="192" cy="146" rx="14" ry="9" fill="none" stroke="#ffd166" stroke-width="6" transform="rotate(-24 192 146)"/>
+          <ellipse cx="220" cy="146" rx="14" ry="9" fill="none" stroke="#ffd166" stroke-width="6" transform="rotate(24 220 146)"/>
+        </g>
+        <g>
+          <path d="M356 202 L404 184 M356 184 L404 202" stroke="#6b4423" stroke-width="10" stroke-linecap="round"/>
+          <path d="M380 138 C 362 162 356 176 362 192 C 366 204 394 204 398 192 C 404 176 398 162 380 138 Z" fill="#ff6a2a"/>
+          <path d="M380 156 C 368 172 366 184 370 194 C 374 202 386 202 390 194 C 394 184 392 172 380 156 Z" fill="#ff9a3d"/>
+          <path d="M380 172 C 374 182 373 190 376 196 C 378 200 382 200 384 196 C 387 190 386 182 380 172 Z" fill="#ffd166"/>
+          <circle cx="356" cy="150" r="3" fill="#ffc46b"/><circle cx="406" cy="142" r="2.6" fill="#ffc46b"/><circle cx="392" cy="128" r="2.4" fill="#ffc46b"/>
+        </g>
+        <g>
+          <circle cx="268" cy="176" r="9" fill="#f2c49b"/>
+          <path d="M268 185 L268 206 M268 192 L254 200 M268 192 L280 198 M268 206 L260 220 M268 206 L276 220" stroke="#2a6fd4" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="296" cy="176" r="9" fill="#f2c49b"/>
+          <path d="M296 168 Q 288 192 292 200 L300 200 Q 304 192 296 168" fill="#2b1a2e"/>
+          <path d="M296 185 L284 198 M296 192 L308 200" stroke="#ff7d9c" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M296 186 L284 216 L308 216 Z" fill="#ff5e8a"/>
+        </g>
+      </svg>
+      <div class="countdown" aria-label="Countdown to New Year 2027">
+        <div class="cd-label" id="cdLabel">⏳ NEW YEAR 2027 KI INKA...</div>
+        <div class="cd-boxes">
+          <div class="cd-box"><b id="cdD">0</b><span>Days</span></div>
+          <div class="cd-box"><b id="cdH">0</b><span>Hours</span></div>
+          <div class="cd-box"><b id="cdM">0</b><span>Mins</span></div>
+          <div class="cd-box"><b id="cdS">0</b><span>Secs</span></div>
+        </div>
+      </div>
+    </div>
     <div class="privacy">⚠️ <strong>Photos, song mariyu video file save avvavu.</strong> Avi ee page open chesi unna time lo matrame mee browser memory lo untayi. Page refresh cheste anni pothayi, vere vallaki kanipinchavu. Ekkada upload avvadhu.</div>
-    <div class="field">
-      <label for="senderInput">Mee peru (Sender)</label>
-      <input type="text" id="senderInput" maxlength="30" placeholder="e.g. Kiran" autocomplete="off" />
-    </div>
-    <div class="field">
-      <label for="recipientInput">Gift evariki? (Recipient)</label>
-      <input type="text" id="recipientInput" maxlength="30" placeholder="e.g. Madhu" autocomplete="off" />
-    </div>
-    <div class="field">
-      <label for="letterInput">Love letter</label>
-      <textarea id="letterInput" maxlength="1200" placeholder="Mee manasulo matalu ikkada rayandi..."></textarea>
-    </div>
-    <div class="field">
-      <label>Photos (max 10) — Love Gallery lo kanipistayi</label>
-      <label class="filebtn">📷 Photos select cheyandi
-        <input type="file" id="photoInput" accept="image/*" multiple />
-      </label>
-      <div class="fname" id="photoCount">Inka photos levu</div>
-      <div id="photoGrid"></div>
-    </div>
-    <div class="field">
-      <label for="ytInput">YouTube song link (optional)</label>
-      <input type="url" id="ytInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
-    </div>
-    <div class="field">
-      <label>Recent Telugu love songs — tap cheste cinema lo play avutundi 🎵</label>
-      <div id="presetSongs"></div>
-    </div>
-    <div class="field">
-      <label>Song / video file (optional) — Beach Cinema lo play avutundi, refresh cheste pothundi</label>
-      <label class="filebtn">🎵 Song / video file select cheyandi
-        <input type="file" id="songInput" accept="audio/*,video/*" />
-      </label>
-      <div class="fname" id="songName">Inka song file ledhu</div>
-    </div>
+
+    <section class="form-section">
+      <h3>💑 Mee Names</h3>
+      <p class="where">Boy mariyu girl names island entrance lo <strong>Welcome Board</strong> meeda kanipistayi.</p>
+      <div class="name-grid">
+        <div class="field">
+          <label for="senderInput">👦 Mee peru (From)</label>
+          <input type="text" id="senderInput" maxlength="30" placeholder="Boy peru — e.g. Kiran" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="recipientInput">👧 Gift evarikosam (To)</label>
+          <input type="text" id="recipientInput" maxlength="30" placeholder="Girl peru — e.g. Madhu" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h3>💌 Love Letter / Message</h3>
+      <p class="where">Ee letter island lo glowing <strong>2027 sign</strong> degara open avutundi.</p>
+      <div class="field">
+        <label for="letterInput">Mee letter rayandi</label>
+        <textarea id="letterInput" maxlength="1200" placeholder="Mee manasulo matalu ikkada rayandi..."></textarea>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h3>🎬 Cinema Song</h3>
+      <p class="where">Select chesina song / link island lo <strong>Beach Cinema</strong> lo play avutundi.</p>
+      <div class="field">
+        <label>⭐ Song / video file upload — best option, cinema lo direct ga play avutundi</label>
+        <label class="filebtn">🎵 Song / video file select cheyandi
+          <input type="file" id="songInput" accept="audio/*,video/*" />
+        </label>
+        <div class="fname" id="songName">Inka song file ledhu</div>
+      </div>
+      <div class="field">
+        <label>🎵 Ready recent Telugu love songs — okati select chai</label>
+        <div id="presetSongs"></div>
+      </div>
+      <div class="field">
+        <label for="ytInput">🔗 Leda mee own YouTube link (optional)</label>
+        <input type="url" id="ytInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+      </div>
+      <p id="songSelectedNote">Inka song select cheyaledhu — song lekunda kuda garden loki vellavachu.</p>
+    </section>
+
+    <section class="form-section">
+      <h3>📷 Mee Photos (max 10)</h3>
+      <p class="where">Meeru pettina images island lo <strong>Love Gallery</strong> frames lo kanipistayi.</p>
+      <div class="field">
+        <label class="filebtn">📷 Photos select cheyandi
+          <input type="file" id="photoInput" accept="image/*" multiple />
+        </label>
+        <div class="fname" id="photoCount">Inka photos levu</div>
+        <div id="photoGrid"></div>
+      </div>
+    </section>
+
+    <p class="skip-note">Anni optional ye — emi pettakunda kuda kinda button tap cheste default gift tho garden loki vellavachu. Island lopala nunchi “Create Yours” tho malli edit cheyavachu.</p>
     <div class="row">
-      <button class="btn secondary" type="button" data-close>Close</button>
-      <button class="btn" type="button" id="applyBtn">Island ki Apply Chai ✨</button>
+      <button class="btn secondary" type="button" data-close id="creatorCloseBtn">Island ki Back</button>
+      <button class="btn" type="button" id="applyBtn">Create my gift — FREE ❤️</button>
     </div>
   </div>
 </div>
@@ -389,7 +604,7 @@ var state = {
   photos: [],           // {url, img} — browser memory only, never saved
   songUrl: null, songName: "", songIsVideo: false, ytTitle: "", ytTitleId: "",
   ytId: "",
-  musicOn: true, musicStarted: false, cinemaPlaying: false,
+  musicOn: true, musicStarted: false, cinemaPlaying: false, entered: false,
   action: "none", running: false, swinging: false, cinemaSeat: false, portableBench: false
 };
 
@@ -708,11 +923,16 @@ lamp(-5.6, 10); lamp(5.6, 10);
 var archBoard = makeBoard(6.4, 1.7, function (g, w, h) {
   boardBg(g, w, h, "#5b1a4d", "#2a1052", "#ffb347");
   g.textAlign = "center"; g.fillStyle = "#ffe9bd";
-  fitFont(g, "Welcome, " + state.recipient + " ❤", w - 90, 92, "bold", "Georgia, serif");
-  g.fillText("Welcome, " + state.recipient + " ❤", w / 2, h / 2 - 6);
+  g.shadowColor = "rgba(255,150,60,0.65)"; g.shadowBlur = 16;
+  fitFont(g, "Welcome, " + state.recipient + " ❤", w - 80, 96, "bold", "Georgia, serif");
+  g.fillText("Welcome, " + state.recipient + " ❤", w / 2, h / 2 - 34);
+  g.shadowBlur = 0;
+  g.fillStyle = "#ffd166";
+  fitFont(g, state.sender + "  ❤  " + state.recipient, w - 80, 62, "bold", "Trebuchet MS, sans-serif");
+  g.fillText(state.sender + "  ❤  " + state.recipient, w / 2, h / 2 + 42);
   g.fillStyle = "#ffb8d1";
-  fitFont(g, "with love, from " + state.sender + "  •  Happy New Year 2027", w - 90, 46, "bold", "Trebuchet MS, sans-serif");
-  g.fillText("with love, from " + state.sender + "  •  Happy New Year 2027", w / 2, h / 2 + 62);
+  fitFont(g, "🎆 Happy New Year 2027 🎆", w - 80, 42, "bold", "Trebuchet MS, sans-serif");
+  g.fillText("🎆 Happy New Year 2027 🎆", w / 2, h / 2 + 98);
 });
 (function arch() {
   var postMat = mat(0x7a2547, 0.7);
@@ -770,6 +990,8 @@ var heartGroup = new THREE.Group(); heartGroup.position.set(0, 0, 10); scene.add
 /* ---------------- Love Gallery house (west, opening east) ---------------- */
 var frameMats = [];
 var defaultArt = [];
+var defaultTex = [];
+var framePhotoKey = [];
 function defaultArtTex(i) {
   var hues = [[ "#ff9a8b", "#ff6a88" ], [ "#a18cd1", "#fbc2eb" ], [ "#f6d365", "#fda085" ],
               [ "#84fab0", "#8fd3f4" ], [ "#fccb90", "#d57eeb" ], [ "#e0c3fc", "#8ec5fc" ],
@@ -792,6 +1014,8 @@ function defaultArtTex(i) {
   g.fillText("Our Memory " + (i + 1), 256, 300);
   defaultArt.push(c.toDataURL("image/png"));
   var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  defaultTex.push(t);
   return t;
 }
 (function gallery() {
@@ -1572,7 +1796,9 @@ function closeOverlay(el) {
   if (el.id === "cinemaOverlay") stopCinema();
 }
 document.querySelectorAll(".overlay").forEach(function (ov) {
-  ov.addEventListener("pointerdown", function (e) { if (e.target === ov) closeOverlay(ov); });
+  ov.addEventListener("pointerdown", function (e) {
+    if (e.target === ov && !ov.classList.contains("entry")) closeOverlay(ov);
+  });
   ov.querySelectorAll("[data-close]").forEach(function (b) {
     b.addEventListener("click", function () { closeOverlay(ov); });
   });
@@ -1731,9 +1957,16 @@ function stopSwing(silent) {
 }
 
 /* ---------------- Creator panel ---------------- */
-$("createBtn").addEventListener("click", function () { openOverlay("creatorOverlay"); });
+function openCreator() {
+  var ov = $("creatorOverlay");
+  ov.classList.remove("entry");
+  $("applyBtn").textContent = "Save chesi Garden loki vellandi ❤️";
+  openOverlay("creatorOverlay");
+  var sheet = ov.querySelector(".sheet"); if (sheet) sheet.scrollTop = 0;
+}
+$("createBtn").addEventListener("click", openCreator);
 $("galleryCreateBtn").addEventListener("click", function () {
-  closeOverlay($("galleryOverlay")); openOverlay("creatorOverlay");
+  closeOverlay($("galleryOverlay")); openCreator();
 });
 
 function renderPhotoGrid() {
@@ -1773,27 +2006,27 @@ function applyPhotos() {
   for (var i = 0; i < 10; i++) {
     var ph = state.photos[i];
     if (ph && ph.img.complete && ph.img.naturalWidth) {
-      var c = document.createElement("canvas"); c.width = 512; c.height = 384;
+      if (framePhotoKey[i] === ph.url) continue;   // already showing this photo
+      var c = document.createElement("canvas"); c.width = 1024; c.height = 768;
       var g = c.getContext("2d");
-      var scale = Math.max(512 / ph.img.naturalWidth, 384 / ph.img.naturalHeight);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      var scale = Math.max(1024 / ph.img.naturalWidth, 768 / ph.img.naturalHeight);
       var w = ph.img.naturalWidth * scale, h = ph.img.naturalHeight * scale;
-      g.drawImage(ph.img, (512 - w) / 2, (384 - h) / 2, w, h);
+      g.drawImage(ph.img, (1024 - w) / 2, (768 - h) / 2, w, h);
       var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      if (frameMats[i].map) frameMats[i].map.dispose();
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      var old = frameMats[i].map;
       frameMats[i].map = tex; frameMats[i].needsUpdate = true;
-    } else if (!ph) {
-      /* restore default art */
-      var keep = defaultArt[i];
-      var img2 = new Image();
-      (function (idx, src) {
-        img2.onload = function () {
-          var t = new THREE.CanvasTexture(img2); t.colorSpace = THREE.SRGBColorSpace;
-          if (frameMats[idx].map) frameMats[idx].map.dispose();
-          frameMats[idx].map = t; frameMats[idx].needsUpdate = true;
-        };
-        img2.src = src;
-      })(i, keep);
+      framePhotoKey[i] = ph.url;
+      if (old && old !== defaultTex[i]) old.dispose();
+    } else if (!ph && framePhotoKey[i]) {
+      /* fewer photos than frames: heart placeholder art, restored instantly */
+      var old2 = frameMats[i].map;
+      frameMats[i].map = defaultTex[i]; frameMats[i].needsUpdate = true;
+      framePhotoKey[i] = "";
+      if (old2 && old2 !== defaultTex[i]) old2.dispose();
     }
+    /* photo still loading: keep whatever the frame already shows, never blank */
   }
 }
 $("songInput").addEventListener("change", function (e) {
@@ -1804,6 +2037,8 @@ $("songInput").addEventListener("change", function (e) {
   state.songName = f.name;
   state.songIsVideo = /^video\//.test(f.type);
   $("songName").textContent = "🎵 " + f.name + " — save avvadhu, ee session lone play avutundi";
+  $("ytInput").value = ""; state.ytId = ""; state.ytTitle = ""; state.ytTitleId = "";
+  refreshSongUI();
   cinemaBoard.redraw();
   toast(state.songIsVideo ? "🎬 Video ready! Beach Cinema lo play chai — refresh cheste pothundi" : "🎵 Song ready! Beach Cinema lo play chai");
 });
@@ -1835,27 +2070,81 @@ var PRESET_SONGS = [
   { title: "KaliseLoga (Yemito Ee Maya)", sub: "Telugu love song", id: "sAttPVkn57o" },
   { title: "Thelusa Thelusa", sub: "Telugu love song", id: "9cod9P29ttc" }
 ];
+function refreshSongUI() {
+  var ytId = parseYouTube($("ytInput").value.trim());
+  document.querySelectorAll("#presetSongs .song-choice").forEach(function (b) {
+    var sel = !!ytId && b.dataset.ytId === ytId && !state.songUrl;
+    b.classList.toggle("selected", sel);
+    b.setAttribute("aria-pressed", String(sel));
+  });
+  var note = $("songSelectedNote");
+  if (state.songUrl) {
+    note.textContent = "✅ Select ayindi: " + (state.songName || "mee file") +
+      " — Beach Cinema lo play avutundi (refresh cheste pothundi).";
+  } else if (ytId && state.ytTitle && state.ytTitleId === ytId) {
+    note.textContent = "✅ Select ayindi: " + state.ytTitle +
+      " — Beach Cinema lo play avutundi. Garden loki velli, cinema degara “Play Our Song” tap chai.";
+  } else if (ytId) {
+    note.textContent = "✅ Mee YouTube link select ayindi — Beach Cinema lo play avutundi. Garden loki velli, cinema degara “Play Our Song” tap chai.";
+  } else if ($("ytInput").value.trim()) {
+    note.textContent = "⚠️ Ee link ardam avvaledhu — correct YouTube link paste chai, leda paina song okati select chai.";
+  } else {
+    note.textContent = "Inka song select cheyaledhu — song lekunda kuda garden loki vellavachu.";
+  }
+}
 PRESET_SONGS.forEach(function (song) {
   var b = document.createElement("button");
-  b.type = "button"; b.className = "song-choice";
+  b.type = "button"; b.className = "song-choice"; b.dataset.ytId = song.id;
+  b.setAttribute("aria-pressed", "false");
   b.innerHTML = '<span class="play">▶</span><span>' + escapeHtml(song.title) +
-    "<small>" + escapeHtml(song.sub) + "</small></span>";
+    "<small>" + escapeHtml(song.sub) + '</small></span><span class="check">✔</span>';
   b.addEventListener("click", function () {
-    if (state.songUrl) { URL.revokeObjectURL(state.songUrl); state.songUrl = null; state.songName = ""; state.songIsVideo = false; $("songName").textContent = "Inka song file ledhu"; }
+    if (state.songUrl) {
+      URL.revokeObjectURL(state.songUrl);
+      state.songUrl = null; state.songName = ""; state.songIsVideo = false;
+      $("songName").textContent = "Inka song file ledhu";
+    }
     $("ytInput").value = "https://www.youtube.com/watch?v=" + song.id;
-    state.ytTitle = song.title; state.ytTitleId = song.id;
-    applyGift();
+    state.ytId = song.id; state.ytTitle = song.title; state.ytTitleId = song.id;
     cinemaBoard.redraw();
-    closeOverlay($("creatorOverlay"));
-    toast("🎵 " + song.title + " — Beach Cinema lo play chai");
-    openCinema();
+    refreshSongUI();
+    toast("🎵 " + song.title + " select ayindi — Beach Cinema lo play avutundi");
   });
   $("presetSongs").appendChild(b);
 });
+$("ytInput").addEventListener("input", function () {
+  var id = parseYouTube(this.value.trim());
+  if (id && state.songUrl) {           // pasted link is the latest choice
+    URL.revokeObjectURL(state.songUrl);
+    state.songUrl = null; state.songName = ""; state.songIsVideo = false;
+    $("songName").textContent = "Inka song file ledhu";
+  }
+  if (id !== state.ytTitleId) state.ytTitle = "";
+  state.ytId = id;
+  cinemaBoard.redraw();
+  refreshSongUI();
+});
 $("applyBtn").addEventListener("click", function () {
+  var firstEntry = !state.entered;
   applyGift();
-  closeOverlay($("creatorOverlay"));
-  toast("✨ Island mee gift ga ready! Photos/song save avvavu — refresh cheste pothayi.");
+  applyPhotos();
+  /* show the effective values when the form is reopened for editing */
+  $("senderInput").value = state.sender;
+  $("recipientInput").value = state.recipient;
+  $("letterInput").value = state.letter;
+  state.entered = true;
+  document.body.classList.remove("not-entered");
+  var ov = $("creatorOverlay");
+  ov.classList.remove("entry");
+  closeOverlay(ov);
+  startMusic();   // this tap is the first tap: background love music starts now
+  if (firstEntry) {
+    toast("🎆 Welcome, " + state.recipient + "! " + state.sender + " ❤ " + state.recipient +
+      " — joystick tho garden lo nadavandi, screen drag cheste camera tirugutundi.", 4600);
+    setTimeout(function () { firework(8, 16, -40); firework(-6, 18, -44); }, 500);
+  } else {
+    toast("✨ Save ayindi! Names welcome board lo, photos Love Gallery lo, song Beach Cinema lo ready.");
+  }
 });
 
 /* ---------------- Gallery modal ---------------- */
@@ -1941,7 +2230,7 @@ function openCinema() {
       '<div class="row"><button class="btn" type="button" id="cinemaCreateBtn">Song Add Chai</button></div>';
     body.appendChild(empty);
     empty.querySelector("#cinemaCreateBtn").addEventListener("click", function () {
-      closeOverlay($("cinemaOverlay")); openOverlay("creatorOverlay");
+      closeOverlay($("cinemaOverlay")); openCreator();
     });
   }
   openOverlay("cinemaOverlay");
@@ -1955,6 +2244,8 @@ function toggleSitCinemaOnly() {
 function ytBlock() {
   var wrap = document.createElement("div");
   wrap.innerHTML =
+    '<p class="empty-note" style="padding-top:0">♪ ' +
+    escapeHtml(state.ytTitle || "Mee YouTube Song") + " — Beach Cinema</p>" +
     '<div class="yt-wrap">' +
     '<img src="https://i.ytimg.com/vi/' + state.ytId + '/hqdefault.jpg" alt="YouTube song thumbnail" />' +
     '<button class="yt-play" type="button" aria-label="Play YouTube song">▶</button>' +
@@ -2067,6 +2358,7 @@ function setMusicLevel() {
 }
 function duckMusic(duck) { setMusicLevel(); }
 function startMusic() {
+  if (!state.entered) return;   /* starts on the Garden loki vellandi tap */
   if (window.__softwareGL) return; /* headless/software rendering: no audio */
   if (state.musicStarted) { if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); return; }
   if (!ensureAudio()) return;
@@ -2168,6 +2460,7 @@ function poseTargets(dt, moving, speedNorm) {
 var lastFrameTs = 0;
 function animate(ts) {
   requestAnimationFrame(animate);
+  if (!state.entered) { clock.getDelta(); return; }  /* first-screen form: don't render the island behind it */
   if (window.__softwareGL && ts && ts - lastFrameTs < 50) return; /* ~20fps cap on software GL */
   lastFrameTs = ts || 0;
   var dt = Math.min(clock.getDelta(), 0.05);
@@ -2182,7 +2475,7 @@ function animate(ts) {
   if (keys["s"] || keys["arrowdown"]) iy += 1;
   var mag = Math.hypot(ix, iy);
   if (mag > 1) { ix /= mag; iy /= mag; mag = 1; }
-  var wantMove = mag > 0.14 && !state.swinging;
+  var wantMove = state.entered && mag > 0.14 && !state.swinging;
 
   if (wantMove && (state.action === "sit" || state.action === "hug" || state.action === "dance")) {
     if (state.cinemaSeat) player.pos.x = CINEMA.benchX + 1.7;
@@ -2348,15 +2641,29 @@ if (window.__softwareGL) {
 $("senderInput").value = "";
 $("recipientInput").value = "";
 $("letterInput").value = state.letter;
+function updateCountdown() {
+  var target = new Date(2027, 0, 1, 0, 0, 0);
+  var diff = target.getTime() - Date.now();
+  if (diff <= 0) {
+    $("cdLabel").textContent = "🎆 Happy New Year 2027! 🎆";
+    $("cdD").textContent = "0"; $("cdH").textContent = "0";
+    $("cdM").textContent = "0"; $("cdS").textContent = "0";
+    return;
+  }
+  var sec = Math.floor(diff / 1000);
+  $("cdD").textContent = String(Math.floor(sec / 86400));
+  $("cdH").textContent = String(Math.floor(sec % 86400 / 3600));
+  $("cdM").textContent = String(Math.floor(sec % 3600 / 60));
+  $("cdS").textContent = String(sec % 60);
+}
 applyGift();
 renderPhotoGrid();
+refreshSongUI();
+updateCountdown();
+setInterval(updateCountdown, 1000);
 updateZone();
 animate();
 window.__islandReady = true;
-setTimeout(function () {
-  toast("🎆 Welcome! Joystick tho nadavandi, screen drag cheste camera tirugutundi.", 4200);
-}, 700);
-setTimeout(function () { firework(8, 16, -40); firework(-6, 18, -44); }, 1400);
 });
 </script>
 </body>
